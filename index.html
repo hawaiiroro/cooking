@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>오늘 뭐 먹지?</title>
+<style>
+  :root {
+    --bg: #FAF3E6;
+    --card: #FFFFFF;
+    --fill: #F2E8D5;
+    --fill-2: #F8F0E1;
+    --line: #E3D6BE;
+    --line-strong: #C9B48F;
+    --text: #2B2118;
+    --muted: #6C5B49;
+    --accent: #B5461F;
+    --accent-strong: #8F3212;
+    --accent-soft: #FBE7D9;
+    --on-accent: #FFFFFF;
+    --green: #2E6B45;
+    --green-soft: #E2F0E4;
+    --on-green: #FFFFFF;
+    --baby-bg: #FDEAF0;
+    --baby-text: #8C2C52;
+    --kid-bg: #E6F0FA;
+    --kid-text: #1E4E86;
+    --danger: #A3261E;
+    --danger-soft: #FBE4E1;
+    --shadow: 0 6px 20px rgb(70 40 10 / .08);
+    --r-lg: 18px;
+    --r-md: 14px;
+    --r-sm: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16120D;
+      --card: #211C16;
+      --fill: #2C261E;
+      --fill-2: #26211A;
+      --line: #3C3327;
+      --line-strong: #5A4C39;
+      --text: #F4ECE0;
+      --muted: #BBAE9B;
+      --accent: #F08A5D;
+      --accent-strong: #F5A57F;
+      --accent-soft: #3B2519;
+      --on-accent: #20100A;
+      --green: #7BC695;
+      --green-soft: #1B3224;
+      --on-green: #10241A;
+      --baby-bg: #3A2030;
+      --baby-text: #F5B8CE;
+      --kid-bg: #1D2C42;
+      --kid-text: #A9C9F5;
+      --danger: #FF9B93;
+      --danger-soft: #3B1D1B;
+      --shadow: 0 6px 20px rgb(0 0 0 / .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  body.sheet-open { overflow: hidden; }
+  button, input { font: inherit; color: inherit; }
+  h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  a { color: var(--accent-strong); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+
+  /* ── 상단 컨트롤 바 ── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg);
+    padding-top: env(safe-area-inset-top);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8px 12px 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .app-title {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-weight: 400;
+    font-size: 19px;
+    letter-spacing: -.01em;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .ctrl { display: flex; align-items: center; gap: 6px; margin-left: auto; flex: none; }
+  .seg { display: flex; background: var(--fill); border-radius: 999px; }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .15s, color .15s, transform .12s ease-out;
+  }
+  .seg button:active { transform: scale(.96); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .fs-btn {
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    min-height: 44px;
+    padding: 0 11px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .15s, transform .12s ease-out;
+  }
+  .fs-btn:active { transform: scale(.96); }
+  .fs-btn .ic { width: 15px; height: 15px; flex: none; }
+  .fs-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-strong); }
+
+  .tabs-wrap {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 12px 8px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tabs { display: flex; gap: 6px; min-width: 0; }
+  .tab-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 6px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: background-color .15s, color .15s, border-color .15s;
+  }
+  .tab-btn:active { transform: scale(.98); }
+  .tab-btn[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--accent-strong);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .tab-btn[aria-selected="true"] .tab-badge { background: var(--on-accent); color: var(--accent); }
+
+  /* ── 본문 ── */
+  .wrap {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 12px calc(52px + env(safe-area-inset-bottom));
+    min-width: 0;
+  }
+  body.basic .wrap, body.basic .topbar-inner, body.basic .tabs-wrap { max-width: 560px; }
+
+  /* 냉장고 재료 카드 */
+  .fridge-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .fridge-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sec-title { font-family: "Jua", "Pretendard", sans-serif; font-weight: 400; font-size: 18px; line-height: 1.3; }
+  .link-btn {
+    border: 0;
+    background: transparent;
+    color: var(--accent-strong);
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 0 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .link-btn[disabled] { color: var(--muted); opacity: .55; cursor: default; }
+  .fridge-hint { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ing-chip {
+    min-height: 44px;
+    border: 1.5px solid var(--line);
+    background: var(--fill-2);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform .1s, background-color .15s, border-color .15s, color .15s;
+  }
+  .ing-chip:active { transform: scale(.95); }
+  .ing-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .ing-chip .tick { display: none; font-weight: 800; }
+  .ing-chip[aria-pressed="true"] .tick { display: inline; }
+  .rec-meta {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .rec-meta strong { color: var(--accent-strong); }
+
+  /* 추천 메뉴 카드 */
+  .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 660px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1080px) { .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  body.basic .menu-grid { grid-template-columns: 1fr; }
+
+  .menu-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .menu-card.is-full { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-soft), var(--shadow); }
+  .menu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .menu-name {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.3;
+    letter-spacing: -.01em;
+    min-width: 0;
+  }
+  .match-badge {
+    flex: none;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .match-badge.has { background: var(--accent-soft); color: var(--accent-strong); }
+  .match-badge.full { background: var(--green-soft); color: var(--green); }
+  .menu-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--fill);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .match-bar {
+    flex: 1 1 60px;
+    min-width: 40px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--fill);
+    overflow: hidden;
+  }
+  .match-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .25s ease; }
+  .menu-card.is-full .match-bar i { background: var(--green); }
+
+  .ings-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ing {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .ing.have { background: var(--green-soft); color: var(--green); }
+  .ing.miss {
+    border: 1.5px dashed var(--line-strong);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform .1s, background-color .15s, border-color .15s;
+  }
+  .ing.miss:active { transform: scale(.95); }
+  .ing.miss.added { border-style: solid; border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
+  .ing-note { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 12.5px; font-weight: 800; color: var(--green); }
+
+  .tips { display: flex; flex-direction: column; gap: 6px; }
+  .tip {
+    font-size: 13px;
+    line-height: 1.5;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    align-items: baseline;
+  }
+  .tip.baby { background: var(--baby-bg); color: var(--baby-text); }
+  .tip.kid { background: var(--kid-bg); color: var(--kid-text); }
+  .tip-label { font-weight: 800; white-space: nowrap; }
+
+  .steps {
+    background: var(--fill-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .steps ol { list-style: decimal; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.55; }
+  .steps li::marker { font-weight: 800; color: var(--accent-strong); }
+
+  .card-actions { display: flex; gap: 8px; margin-top: auto; }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--fill-2);
+    color: var(--text);
+    min-height: 44px;
+    padding: 0 11px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: transform .1s, background-color .15s, border-color .15s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn.recipe { flex: 0 0 auto; }
+  .btn.plan { flex: 1 1 auto; min-width: 0; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.plan[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--on-green); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.ghost { background: var(--fill-2); }
+  .btn.danger { border-color: transparent; background: var(--danger); color: #fff; }
+  .btn.danger-ghost { background: var(--fill-2); color: var(--danger); }
+
+  .ask-loro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 14px 16px;
+    min-height: 56px;
+    background: var(--card);
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--r-lg);
+    text-decoration: none;
+    color: var(--text);
+    font-size: 14px;
+    box-shadow: var(--shadow);
+  }
+  .ask-loro strong { color: var(--accent-strong); font-weight: 800; }
+  .ask-loro .arrow { flex: none; font-weight: 800; color: var(--accent-strong); font-size: 18px; }
+
+  /* 주간 식단표 */
+  .plan-toolbar {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .week-title { flex: 1 1 100%; font-family: "Jua", "Pretendard", sans-serif; font-weight: 400; font-size: 18px; line-height: 1.3; }
+  .week-title small { font-family: "Pretendard", sans-serif; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+  .plan-toolbar .btn { flex: 1 1 auto; }
+  .plan-hint { flex: 1 1 100%; font-size: 12.5px; color: var(--muted); }
+  .confirm-inline {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: var(--danger-soft);
+    padding: 3px 6px;
+    border-radius: 14px;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+  .confirm-inline.show { display: flex; }
+  .confirm-inline span { font-size: 12px; font-weight: 700; color: var(--danger); padding: 0 4px; }
+  .confirm-inline .btn { min-height: 44px; flex: 0 0 auto; padding: 0 12px; }
+  .confirm-inline .btn.danger { color: #fff; }
+
+  .week-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) { .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1080px) { .week-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  body.basic .week-grid { grid-template-columns: 1fr; }
+
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 12px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .day-card.today { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow); }
+  .day-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .day-name {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-weight: 400;
+    font-size: 17px;
+    line-height: 1.25;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .day-date { font-family: "Pretendard", sans-serif; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .today-pill { flex: none; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+  .slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .slot {
+    min-height: 78px;
+    border: 1.5px dashed var(--line-strong);
+    background: var(--fill-2);
+    border-radius: 12px;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    transition: transform .1s, border-color .15s;
+  }
+  .slot:active { transform: scale(.98); }
+  .slot.filled { border-style: solid; border-color: var(--line); background: var(--card); }
+  .slot.today-slot.filled { border-color: var(--accent); }
+  .slot-label { font-size: 11px; font-weight: 800; color: var(--muted); }
+  .slot.filled .slot-label { color: var(--accent-strong); }
+  .slot-name { font-size: 13.5px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+  .slot:not(.filled) .slot-name { color: var(--muted); font-weight: 700; }
+  .slot-time { font-size: 11px; font-weight: 600; color: var(--muted); }
+
+  /* 장보기 목록 */
+  .shop-add { display: flex; gap: 8px; margin-bottom: 12px; }
+  .shop-add input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 48px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--card);
+    padding: 0 12px;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .shop-add input::placeholder { color: var(--muted); }
+  .shop-add button {
+    flex: none;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .shop-add button:active { transform: scale(.97); }
+  .shop-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .shop-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .shop-count { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+  .shop-count strong { color: var(--accent-strong); font-weight: 800; }
+  .shop-list { display: flex; flex-direction: column; gap: 6px; }
+  .shop-item { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .shop-check {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--fill-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform .1s;
+  }
+  .shop-check:active { transform: scale(.99); }
+  .shop-check .box {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--line-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+    color: transparent;
+    background: var(--card);
+  }
+  .shop-check[aria-pressed="true"] .box { background: var(--green); border-color: var(--green); color: var(--on-green); }
+  .shop-check .name { font-size: 14.5px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+  .shop-check[aria-pressed="true"] .name { text-decoration: line-through; color: var(--muted); font-weight: 600; }
+  .shop-check .tag {
+    flex: none;
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--fill);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .shop-del {
+    flex: none;
+    width: 48px;
+    min-height: 48px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .shop-del:active { background: var(--danger-soft); color: var(--danger); }
+  .shop-section-title { font-size: 13px; font-weight: 800; color: var(--muted); margin: 12px 0 6px; }
+  .shop-empty { padding: 22px 12px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+  /* 메뉴 고르기 시트 */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgb(25 15 5 / .5);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet {
+    width: 100%;
+    max-width: 600px;
+    max-height: 84vh;
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 -8px 30px rgb(0 0 0 / .25);
+    padding-bottom: env(safe-area-inset-bottom);
+    min-height: 0;
+  }
+  @media (min-width: 720px) {
+    .sheet-backdrop { align-items: center; padding: 20px; }
+    .sheet { border-radius: 20px; max-height: 78vh; }
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .sheet-title { font-family: "Jua", "Pretendard", sans-serif; font-weight: 400; font-size: 18px; line-height: 1.3; }
+  .sheet-close { border: 0; background: var(--fill); min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer; flex: none; }
+  .sheet-list { overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 0; -webkit-overflow-scrolling: touch; }
+  .sheet-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    background: var(--fill-2);
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    flex: none;
+  }
+  .sheet-item:active { transform: scale(.99); }
+  .sheet-item.current { border-color: var(--accent); background: var(--accent-soft); }
+  .sheet-item .si-name { font-size: 14px; font-weight: 800; min-width: 0; }
+  .sheet-item .si-meta { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; flex: none; }
+  .sheet-foot { padding: 10px 14px; border-top: 1px solid var(--line); display: flex; gap: 8px; }
+  .sheet-foot .btn { flex: 1; }
+
+  /* 토스트 */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px);
+    z-index: 90;
+    width: max-content;
+    max-width: min(92vw, 480px);
+    background: #2B2118;
+    color: #FFF8EE;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 11px 16px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / .25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s, transform .18s;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-color-scheme: dark) {
+    .toast { background: #F4ECE0; color: #231C14; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-expand" viewBox="0 0 24 24">
+    <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-shrink" viewBox="0 0 24 24">
+    <path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <h1 class="app-title">🍽️ <span>오늘 뭐 먹지?</span></h1>
+    <div class="ctrl">
+      <div class="seg" role="group" aria-label="화면 폭 조절">
+        <button id="wideBtn" type="button" aria-pressed="true">꽉 차게</button>
+        <button id="basicBtn" type="button" aria-pressed="false">기본</button>
+      </div>
+      <button id="fsBtn" class="fs-btn" type="button" aria-pressed="false" aria-label="전체화면">
+        <svg class="ic" aria-hidden="true"><use id="fsIcon" href="#i-expand"/></svg>
+        <span id="fsLabel">전체화면</span>
+      </button>
+    </div>
+  </div>
+  <div class="tabs-wrap">
+    <div class="tabs" role="tablist" aria-label="화면 선택">
+      <button class="tab-btn" id="tab-rec" data-tab="rec" role="tab" aria-selected="true" aria-controls="panel-rec" type="button">🧊 냉털 추천</button>
+      <button class="tab-btn" id="tab-plan" data-tab="plan" role="tab" aria-selected="false" aria-controls="panel-plan" type="button">📅 주간 식단표</button>
+      <button class="tab-btn" id="tab-shop" data-tab="shop" role="tab" aria-selected="false" aria-controls="panel-shop" type="button">🛒 장보기 목록 <span class="tab-badge" id="shopBadge" hidden>0</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 🧊 냉털 추천 -->
+  <section class="panel" id="panel-rec" role="tabpanel" aria-labelledby="tab-rec">
+    <section class="fridge-card" aria-label="냉장고 재료">
+      <div class="fridge-head">
+        <h2 class="sec-title">냉장고에 있는 재료</h2>
+        <button class="link-btn" id="clearIngBtn" type="button" disabled>전체 해제</button>
+      </div>
+      <p class="fridge-hint">톡톡 체크하면 일치도 높은 메뉴부터 정렬돼요.</p>
+      <div class="chips" id="ingChips"></div>
+      <div class="rec-meta" id="recMeta"></div>
+    </section>
+
+    <div class="menu-grid" id="menuList" aria-live="polite"></div>
+
+    <a class="ask-loro" href="prompt:오늘 뭐 먹지 앱에 들어 있는 재료로 색다른 메뉴 3개만 더 추천해 줘.">
+      <span>🍳 <strong>다른 메뉴가 땡기면?</strong> 로로에게 바로 묻기</span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </section>
+
+  <!-- 📅 주간 식단표 -->
+  <section class="panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" hidden>
+    <div class="plan-toolbar">
+      <h2 class="week-title" id="weekTitle"></h2>
+      <button class="btn primary" id="autoFillBtn" type="button">🎲 한 주 자동 채우기</button>
+      <button class="btn ghost" id="clearPlanBtn" type="button">↺ 전체 비우기</button>
+      <div class="confirm-inline" id="clearPlanConfirm">
+        <span>정말 비울까요?</span>
+        <button class="btn danger" id="clearPlanYes" type="button">네, 비워요</button>
+        <button class="btn ghost" id="clearPlanNo" type="button">취소</button>
+      </div>
+      <p class="plan-hint">점심·저녁 칸을 누르면 메뉴를 고르거나 바꿀 수 있어요.</p>
+    </div>
+    <div class="week-grid" id="weekGrid"></div>
+  </section>
+
+  <!-- 🛒 장보기 목록 -->
+  <section class="panel" id="panel-shop" role="tabpanel" aria-labelledby="tab-shop" hidden>
+    <form class="shop-add" id="shopForm" autocomplete="off">
+      <input id="shopInput" type="text" maxlength="40" enterkeyhint="done" placeholder="직접 추가 (예: 우유 1팩)" aria-label="장볼 품목 직접 추가">
+      <button type="submit">추가</button>
+    </form>
+    <section class="shop-card" aria-label="장보기 목록">
+      <div class="shop-top">
+        <p class="shop-count" id="shopSummary">0개 남음</p>
+        <button class="link-btn" id="clearDoneBtn" type="button" hidden>산 것 지우기</button>
+      </div>
+      <div id="shopLists">
+        <div id="shopRemain"></div>
+        <div id="shopDoneWrap" hidden>
+          <div class="shop-section-title">산 것</div>
+          <ul class="shop-list" id="shopDone"></ul>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheetTitle">메뉴 고르기</h2>
+      <button class="sheet-close" id="sheetClose" type="button">닫기</button>
+    </div>
+    <div class="sheet-list" id="sheetList"></div>
+    <div class="sheet-foot">
+      <button class="btn ghost" id="sheetClear" type="button" hidden>이 칸 비우기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ───────── 재료 22종 ───────── */
+  const INGREDIENTS = [
+    { id: "pork", name: "돼지고기" },
+    { id: "beef", name: "소고기·다짐육" },
+    { id: "chicken", name: "닭고기" },
+    { id: "egg", name: "계란" },
+    { id: "tofu", name: "두부" },
+    { id: "zucchini", name: "애호박" },
+    { id: "carrot", name: "당근" },
+    { id: "onion", name: "양파" },
+    { id: "potato", name: "감자" },
+    { id: "mushroom", name: "버섯" },
+    { id: "spinach", name: "시금치·배추" },
+    { id: "greenonion", name: "대파" },
+    { id: "gim", name: "김" },
+    { id: "eomuk", name: "어묵" },
+    { id: "fish", name: "연어·고등어" },
+    { id: "noodle", name: "우동·국수" },
+    { id: "rice", name: "밥" },
+    { id: "curry", name: "카레·짜장" },
+    { id: "beansprout", name: "콩나물" },
+    { id: "broccoli", name: "브로콜리" },
+    { id: "kimchi", name: "김치" },
+    { id: "cheese", name: "치즈·우유" }
+  ];
+  const ING_NAME = {};
+  const ING_ORDER = {};
+  INGREDIENTS.forEach(function (it, i) { ING_NAME[it.id] = it.name; ING_ORDER[it.id] = i; });
+
+  /* ───────── 집밥 메뉴 20종 ───────── */
+  const MENUS = [
+    {
+      id: "jeyuk", name: "제육볶음 한 팬", time: 20, vessel: "한 팬",
+      ings: ["pork", "onion", "greenonion", "kimchi"],
+      baby: "볶기 전 돼지고기·양파 한 줌을 양념 없이 물에 촉촉하게 익혀 먼저 덜어 으깨 주세요. 매운 양념은 나중에!",
+      kid: "로희 몫은 고추장을 반만 넣어 순하게. 김치는 잘게 썰어 넣으면 덜 매워요.",
+      steps: [
+        "돼지고기는 한입 크기로, 양파·대파는 굵게 썰고 김치는 잘게 썬다.",
+        "아기 몫 고기·양파는 간 없이 팬에 물 2큰술과 함께 부드럽게 익혀 접시에 덜어 둔다.",
+        "남은 고기에 고추장 1큰술·간장 1큰술·설탕 약간을 넣고 센 불에 3분 볶는다.",
+        "양파·대파·김치를 넣고 2~3분 더 볶아 참기름을 살짝 두른다."
+      ]
+    },
+    {
+      id: "pork-bulgogi", name: "간장 돼지 불고기", time: 20, vessel: "한 팬",
+      ings: ["pork", "onion", "carrot", "mushroom"],
+      baby: "간장 양념 전에 고기·당근·버섯을 잘게 다져 물에 푹 익혀 먼저 덜어 주세요. 간은 거의 빼고!",
+      kid: "간장 1큰술 반으로 연하게 간하고, 밥 위에 얹어 주면 로희가 잘 먹어요.",
+      steps: [
+        "돼지고기는 얇게, 양파·당근·버섯은 먹기 좋게 썬다.",
+        "아기 몫 고기·당근·버섯은 간 없이 물 3큰술로 4분 푹 익혀 잘게 다지고 으깬다.",
+        "남은 고기에 간장 2·설탕 1·다진 마늘 반·후추를 넣어 3분 볶는다.",
+        "채소를 넣고 물 3큰술을 부어 4~5분 조려 마무리한다."
+      ]
+    },
+    {
+      id: "suyuk", name: "돼지고기 수육 한 냄비", time: 25, vessel: "한 냄비",
+      ings: ["pork", "onion", "greenonion", "kimchi"],
+      baby: "수육은 간 없이 삶아져 그대로 작게 찢어 주세요. 김치는 빼고!",
+      kid: "로희는 한입 크기로 썰어 쌈에 싸서, 김치는 순한 겉절이로.",
+      steps: [
+        "냄비에 물 5컵과 양파·대파·된장 1작은술을 넣고 끓인다.",
+        "얇은 돼지고기(목살·앞다리)를 넣고 중불에서 12~15분 삶는다.",
+        "고기가 익으면 건져 한입 크기로 썰고, 국물 한 국자는 아기용으로 덜어 둔다.",
+        "아기 몫은 잘게 찢어 으깨고, 어른·로희는 쌈과 순한 김치를 곁들여 먹는다."
+      ]
+    },
+    {
+      id: "cheese-cutlet", name: "치즈 돈가스", time: 20, vessel: "한 팬",
+      ings: ["pork", "egg", "cheese"],
+      baby: "튀김옷을 떼고 속 고기만 잘게 썰어 주세요. 아기 몫은 양념·소금 없이!",
+      kid: "한입 크기로 썰어 케첩 조금과 함께. 치즈가 쭉 늘어나 좋아해요.",
+      steps: [
+        "돼지고기 등심을 얇게 펴고 소금·후추, 치즈를 올려 반으로 접어 꾹 누른다.",
+        "밀가루 → 달걀물 → 빵가루 순서로 옷을 입힌다. 아기 몫은 얇게 따로 준비.",
+        "팬에 기름을 넉넉히 두르고 중약불에서 앞뒤 3~4분씩 노릇하게 부친다.",
+        "키친타월에 기름을 빼고 먹기 좋은 크기로 썬다."
+      ]
+    },
+    {
+      id: "beef-zucchini", name: "소고기 애호박 볶음", time: 15, vessel: "한 팬",
+      ings: ["beef", "zucchini", "onion"],
+      baby: "간장을 넣기 전에 간 없는 소고기·애호박 한 줌을 촉촉하게 볶아 먼저 덜어 주세요.",
+      kid: "애호박을 반달 모양으로 얇게 썰어 달달하게 볶아 주면 로희가 잘 먹어요.",
+      steps: [
+        "소고기(다짐육·불고기감)는 후추만 살짝, 애호박·양파는 얇게 썬다.",
+        "팬에 아기 몫 소고기·애호박을 간 없이 물 한 숟가락으로 3분 볶아 덜어 둔다.",
+        "같은 팬에 남은 고기를 볶다가 애호박·양파를 넣고 3분 더 볶는다.",
+        "간장 1큰술·참기름·깨를 넣고 1분 더 볶아 마무리한다."
+      ]
+    },
+    {
+      id: "beef-pot-rice", name: "소고기 간장 솥밥", time: 25, vessel: "밥솥",
+      ings: ["rice", "beef", "mushroom", "carrot"],
+      baby: "간장을 빼고, 고기·당근·버섯을 잘게 다져 물을 조금 더 부어 푹 지어 주세요.",
+      kid: "로희 그릇에 담은 뒤 참기름·간장을 살짝 넣어 비벼 주기. 버섯은 잘게!",
+      steps: [
+        "쌀 2컵을 씻어 평소보다 물을 약간 적게 잡고 10분 불린다.",
+        "소고기·버섯·당근은 잘게 썰어 간장 1·참기름 1로 살짝 무친다.",
+        "아기 몫은 잘게 다진 재료에 물 1컵을 넣고 냄비에 8분 푹 끓여 으깬다. 간 없이!",
+        "밥솥에 쌀과 재료를 얹어 취사하고, 5분 뜸 들여 고루 섞는다."
+      ]
+    },
+    {
+      id: "beef-curry", name: "소고기 카레 한 냄비", time: 25, vessel: "한 냄비",
+      ings: ["beef", "onion", "carrot", "potato", "curry", "rice"],
+      baby: "카레를 넣기 전, 끓는 국물에 고기·감자·당근을 푹 익혀 아기 몫을 먼저 덜어 으깨 주세요. 간도 거의 없이!",
+      kid: "로희 그릇에 밥을 담고 카레를 따로 부어 주면 먹기 편해요. 짜장으로 바꿔도 OK!",
+      steps: [
+        "소고기·양파·감자·당근을 한입 크기로 썬다.",
+        "냄비에 기름을 두르고 고기를 볶다가 채소와 물 3컵을 넣어 10분 끓인다.",
+        "아기 몫 고기·감자·당근과 국물을 먼저 덜어 으깨고, 남은 냄비에 카레 2조각을 풀어 5분 더 졸인다.",
+        "불을 끄고 밥 위에 부어 낸다."
+      ]
+    },
+    {
+      id: "beef-shabu-udon", name: "소고기 샤브 우동", time: 20, vessel: "한 냄비",
+      ings: ["beef", "mushroom", "zucchini", "spinach", "noodle", "onion"],
+      baby: "간 없는 육수에 고기·애호박·버섯을 푹 익혀 잘게 썰어 주세요. 우동은 1cm로!",
+      kid: "로희 그릇에 고기·우동을 먼저 덜고 국물은 반만 부어 주기. 시금치는 잘게!",
+      steps: [
+        "냄비에 물 4컵과 멸치 다시를 넣어 끓인다.",
+        "아기 몫 고기·애호박·버섯을 먼저 넣어 3분 더 푹 익혀 건져 잘게 썬다.",
+        "어른·로희 몫으로 양파·시금치·우동·소고기를 차례로 넣고 3분 끓인다.",
+        "간장 1큰술·소금으로 간을 맞추고 그릇에 담는다."
+      ]
+    },
+    {
+      id: "chicken-potato", name: "닭고기 감자조림", time: 25, vessel: "한 냄비",
+      ings: ["chicken", "potato", "carrot", "onion"],
+      baby: "익은 닭고기·감자를 덜어 물에 한 번 헹궈 간을 빼고, 잘게 찢어 부드럽게 주세요.",
+      kid: "로희 몫은 안 매운 간장 양념만. 닭고기는 결대로 찢어 주면 먹기 좋아요.",
+      steps: [
+        "닭고기·감자·당근·양파를 한입 크기로 썬다.",
+        "아기 몫 닭고기·감자·당근은 간 없이 물 1컵에 8분 푹 삶아 먼저 건진다.",
+        "남은 냄비에 간장 2·설탕 1·다진 마늘 반·물 1컵을 넣고 12분 조린다.",
+        "국물이 자작해지면 대파(있으면)를 넣고 한소끔 더 끓인다."
+      ]
+    },
+    {
+      id: "chicken-mushroom-rice", name: "닭고기 버섯 솥밥", time: 25, vessel: "밥솥",
+      ings: ["rice", "chicken", "mushroom", "carrot"],
+      baby: "닭고기·버섯·당근을 잘게 다져 물 1컵과 함께 냄비에 푹 끓여 부드러운 죽처럼 먼저 덜어 주세요.",
+      kid: "로희는 간장 1작은술로만 살짝 간하고, 참기름·김가루를 곁들여 주세요.",
+      steps: [
+        "쌀 2컵을 씻어 불리고, 닭고기·버섯·당근은 한입 크기로 썬다.",
+        "아기 몫은 잘게 다져 물 1컵에 8분 푹 끓여 으깬다. 간 없이!",
+        "밥솥에 쌀·닭고기·버섯·당근·간장 1·참기름 1을 넣고 취사한다.",
+        "취사 후 5분 뜸 들여 고루 섞고 그릇에 담는다."
+      ]
+    },
+    {
+      id: "chicken-broccoli", name: "닭고기 브로콜리 볶음", time: 20, vessel: "한 팬",
+      ings: ["chicken", "broccoli", "carrot", "onion"],
+      baby: "간장 넣기 전에 닭고기·브로콜리 꽃 부분을 잘게 다져 물에 푹 익혀 먼저 덜어 주세요.",
+      kid: "브로콜리를 작게 송이로 잘라 소금으로만 살짝 간하면 로희가 잘 먹어요.",
+      steps: [
+        "닭고기·양파·당근은 한입 크기로, 브로콜리는 작게 썰어 데친다.",
+        "아기 몫 닭고기·브로콜리·당근은 간 없이 물 3큰술로 4분 푹 익혀 다진다.",
+        "팬에 기름을 두르고 닭고기를 4분 볶다가 채소를 넣고 3분 더 볶는다.",
+        "간장 1·굴소스 반(또는 소금)·후추로 간하고 참기름을 두른다."
+      ]
+    },
+    {
+      id: "tofu-egg-steam", name: "두부 계란찜", time: 15, vessel: "한 냄비",
+      ings: ["egg", "tofu", "greenonion"],
+      baby: "소금·새우젓 없이 계란·두부만 부드럽게 쪄서 숟가락으로 작게 떠 주세요.",
+      kid: "로희 그릇에 담은 뒤 참기름 반 방울과 대파 조금만 올려 주세요.",
+      steps: [
+        "두부를 으깨고 달걀 2개와 물(또는 다시마물) 반 컵을 넣어 곱게 섞는다.",
+        "아기 몫은 소금 없이 작은 그릇에 덜어 냄비에 함께 얹는다.",
+        "남은 그릇에 새우젓(또는 소금) 반 작은술과 대파를 넣고 섞는다.",
+        "약불에서 뚜껑을 덮고 8~10분 몽글게 쪄 낸다."
+      ]
+    },
+    {
+      id: "zucchini-pancake", name: "애호박 계란전", time: 15, vessel: "한 팬",
+      ings: ["zucchini", "egg"],
+      baby: "반죽 없이 애호박을 푹 익혀 달걀노른자와 함께 잘게 으깨 주면 부드러워요.",
+      kid: "로희는 한입 크기로 썰어 케첩 조금과 함께. 애호박은 얇게!",
+      steps: [
+        "애호박은 0.5cm 둥근 슬라이스로 썰어 소금을 살짝 뿌린다.",
+        "달걀 2개를 풀고 애호박을 앞뒤로 옷 입힌다. 아기 몫은 달걀 없이 한 면만.",
+        "팬에 기름을 살짝 두르고 중약불에서 앞뒤 2분씩 노릇하게 부친다.",
+        "아기 몫은 푹 익혀 잘게 썰고, 나머지는 간장·케첩과 함께 낸다."
+      ]
+    },
+    {
+      id: "eomuk-tofu-soup", name: "어묵 두부국", time: 15, vessel: "한 냄비",
+      ings: ["tofu", "eomuk", "greenonion"],
+      baby: "국물은 간하기 전에 덜고 두부를 숟가락으로 으깨 주세요. 어묵은 잘게 다져 조금만!",
+      kid: "로희는 어묵을 짧게 썰고 대파를 조금만 넣어 맑게 끓여 주세요.",
+      steps: [
+        "냄비에 물 4컵과 대파를 넣고 5분 끓여 국물을 낸다.",
+        "어묵을 먹기 좋게 썰어 넣고 2분 끓인 뒤 두부를 큼직하게 넣는다.",
+        "아기 몫은 간 전에 두부와 국물을 먼저 덜어 으깬다.",
+        "남은 국물에 국간장 1·소금 약간으로 간하고 한소끔 더 끓인다."
+      ]
+    },
+    {
+      id: "sprout-stew", name: "콩나물 버섯 된장찌개", time: 20, vessel: "한 냄비",
+      ings: ["tofu", "mushroom", "zucchini", "onion", "beansprout"],
+      baby: "된장을 풀기 전에 끓는 국물에 두부·애호박·콩나물을 푹 익혀 아기 몫을 먼저 덜어 주세요. 간 없이!",
+      kid: "로희는 두부·애호박을 작게 썰고, 간장 반 숟가락으로만 간을 맞춰 주세요.",
+      steps: [
+        "냄비에 물 3컵과 멸치 다시를 끓이고 버섯·애호박·양파·콩나물을 넣는다.",
+        "아기 몫 채소와 두부 한 조각을 간 없는 국물에 먼저 푹 익혀 덜어 으깬다.",
+        "남은 냄비에 된장 1.5큰술을 풀고 두부를 넣어 5분 끓인다.",
+        "청양고추(어른만)·대파를 넣고 한소끔 더 끓인다."
+      ]
+    },
+    {
+      id: "sprout-rice-soup", name: "콩나물국밥", time: 15, vessel: "한 냄비",
+      ings: ["beansprout", "rice", "egg", "greenonion", "gim"],
+      baby: "국물은 간 전에 먼저 덜고, 콩나물대가리는 잘게 다져 부드럽게 익혀 주세요.",
+      kid: "로희는 밥을 말아 주고 콩나물을 2~3cm로 썰기. 김가루는 조금만!",
+      steps: [
+        "콩나물은 씻어 데치고, 냄비에 물 4컵과 멸치 다시를 끓인다.",
+        "아기 몫 콩나물대가리를 잘게 다져 간 없는 국물에 5분 푹 익힌다.",
+        "남은 국물에 콩나물·국간장 1을 넣고 3분 끓여 달걀을 풀어 넣는다.",
+        "그릇에 밥을 담고 국물을 부은 뒤 김가루·대파·참기름을 올린다."
+      ]
+    },
+    {
+      id: "spinach-soybean-soup", name: "시금치 된장국", time: 15, vessel: "한 냄비",
+      ings: ["spinach", "greenonion", "tofu"],
+      baby: "시금치 잎 부분만 잘게 다져 간 없는 국물에 푹 익혀 주세요. 두부는 으깨서!",
+      kid: "로희는 시금치를 잘게 썰고 된장을 반만 풀어 맑고 순하게 끓여 주세요.",
+      steps: [
+        "시금치는 데쳐 잘게 썰고, 냄비에 물 3컵과 멸치 다시를 끓인다.",
+        "아기 몫 시금치 잎·두부는 간 없는 국물에 3분 푹 익혀 으깬다.",
+        "남은 국물에 된장 1큰술을 풀고 두부를 넣어 3분 끓인다.",
+        "시금치·대파를 넣고 한소끔 더 끓여 마무리한다."
+      ]
+    },
+    {
+      id: "fish-grill", name: "연어·고등어 간장구이", time: 15, vessel: "한 팬",
+      ings: ["fish", "onion", "greenonion"],
+      baby: "살만 골라내 가시를 꼼꼼히 빼고 부드러운 속살을 으깨 주세요. 간장 양념은 빼고!",
+      kid: "로희는 간장 양념을 연하게 발라 굽고, 살을 발라 주면 잘 먹어요.",
+      steps: [
+        "연어 또는 고등어 토막에 청주·소금 약간으로 밑간하고 물기를 닦는다.",
+        "아기 몫은 간 없이 팬에 양파를 깔고 약불에서 5분 촉촉하게 익힌다.",
+        "남은 생선은 양파 위에 올려 앞뒤로 노릇하게 굽는다.",
+        "간장 1·물 2·설탕 반을 데워 마지막 1분 동안 발라 준다."
+      ]
+    },
+    {
+      id: "eomuk-udon", name: "어묵 우동", time: 15, vessel: "한 냄비",
+      ings: ["noodle", "eomuk", "greenonion", "egg"],
+      baby: "간 없는 육수에 우동을 1cm로 잘라 푹 익히고, 어묵·달걀은 잘게 다져 조금만 주세요.",
+      kid: "로희는 한입 크기로 썰고 국물은 반만 부어 주기. 달걀은 완숙으로!",
+      steps: [
+        "냄비에 물 4컵과 멸치 다시를 끓이고 어묵·대파를 넣는다.",
+        "아기 몫 우동을 잘게 썰어 간 없는 육수에 4분 푹 익힌다.",
+        "남은 육수에 간장 1·소금으로 간하고 우동을 넣어 3분 끓인다.",
+        "달걀을 풀어 넣고 한소끔 끓인 뒤 대파를 올려 담는다."
+      ]
+    },
+    {
+      id: "cheese-kimchi-rice", name: "치즈 김치볶음밥", time: 15, vessel: "한 팬",
+      ings: ["rice", "kimchi", "cheese", "egg"],
+      baby: "볶음밥 전에 김치 없이 밥·달걀을 부드럽게 익혀 아기 몫을 먼저 덜어 으깨 주세요.",
+      kid: "김치는 잘게 썰고 고추장 없이, 치즈를 올려 덮어 주면 고소해서 로희가 잘 먹어요.",
+      steps: [
+        "김치는 잘게 다지고 밥 1공기, 달걀 1개를 준비한다.",
+        "아기 몫은 밥 2큰술·달걀·물 2큰술을 냄비에 넣어 부드럽게 끓여 먼저 덜어 으깬다.",
+        "팬에 김치와 김치국물 1큰술을 볶다가 밥을 넣고 센 불에 고루 볶는다.",
+        "불을 줄이고 치즈를 올려 녹인 뒤 김가루(있으면)를 뿌려 담는다."
+      ]
+    }
+  ];
+  const MENU_BY_ID = {};
+  MENUS.forEach(function (m) { MENU_BY_ID[m.id] = m; });
+
+  const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
+  const DAY_FULL = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"];
+  const MEALS = ["lunch", "dinner"];
+  const MEAL_LABEL = { lunch: "점심", dinner: "저녁" };
+  const VESSEL_ICON = { "한 팬": "🍳", "한 냄비": "🍲", "밥솥": "🍚" };
+
+  /* ───────── 도우미 ───────── */
+  const $ = function (s) { return document.querySelector(s); };
+  const $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function lsKeys(prefix) {
+    const out = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(prefix) === 0) out.push(k);
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  const K = {
+    ing: function (id) { return "fm_ing_" + id; },
+    plan: function (d, m) { return "fm_plan_" + d + "_" + m; },
+    shopIng: function (id) { return "fm_shop_ing_" + id; },
+    shopCustom: function (id) { return "fm_shop_custom_" + id; }
+  };
+  const P_ING = "fm_ing_";
+  const P_PLAN = "fm_plan_";
+  const P_SHOP_ING = "fm_shop_ing_";
+  const P_SHOP_CUSTOM = "fm_shop_custom_";
+
+  function todayIndex() { return (new Date().getDay() + 6) % 7; }
+  function mondayDate() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - todayIndex());
+    return d;
+  }
+  function dateForDay(dayIdx) {
+    const d = mondayDate();
+    d.setDate(d.getDate() + dayIdx);
+    return d;
+  }
+  function fmtMD(d) { return (d.getMonth() + 1) + "/" + d.getDate(); }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  /* ───────── 상태 ───────── */
+  const expanded = new Set();
+  let tab = ssGet("fm_tab") || "rec";
+  if (["rec", "plan", "shop"].indexOf(tab) === -1) tab = "rec";
+  let widthMode = ssGet("fm_width") === "basic" ? "basic" : "wide";
+  let picker = null;
+
+  /* ───────── 장보기 도우미 ───────── */
+  function shopIngAdded(id) { return get(K.shopIng(id)) !== null; }
+
+  function collectShop() {
+    const items = [];
+    let seq = 0;
+    lsKeys(P_SHOP_ING).forEach(function (k) {
+      const id = k.slice(P_SHOP_ING.length);
+      if (!ING_NAME[id]) return;
+      items.push({ kind: "ing", key: k, id: id, name: ING_NAME[id], done: get(k) === "done", order: ING_ORDER[id], seq: seq++ });
+    });
+    lsKeys(P_SHOP_CUSTOM).forEach(function (k) {
+      let obj = null;
+      try { obj = JSON.parse(get(k)); } catch (e) {}
+      if (!obj || !obj.n) return;
+      items.push({ kind: "custom", key: k, id: k.slice(P_SHOP_CUSTOM.length), name: String(obj.n), done: !!obj.d, order: 1000, seq: seq++ });
+    });
+    return items;
+  }
+
+  function updateShopBadge() {
+    const n = collectShop().filter(function (i) { return !i.done; }).length;
+    const b = $("#shopBadge");
+    if (!b) return;
+    b.hidden = n === 0;
+    b.textContent = n > 9 ? "9+" : String(n);
+  }
+
+  function addShopIng(id) {
+    if (!ING_NAME[id]) return;
+    if (shopIngAdded(id)) {
+      toast("🛒 " + ING_NAME[id] + "은 이미 장보기에 담겨 있어요");
+      return;
+    }
+    set(K.shopIng(id), "todo");
+    updateShopBadge();
+    toast("🛒 " + ING_NAME[id] + " 장보기에 담았어요");
+    if (tab === "rec") renderRec();
+    if (tab === "shop") renderShop();
+  }
+
+  /* ───────── 냉털 추천 ───────── */
+  function checkedSet() {
+    const s = new Set();
+    INGREDIENTS.forEach(function (it) { if (get(K.ing(it.id)) === "1") s.add(it.id); });
+    return s;
+  }
+
+  function scoreOf(m, haveSet) {
+    const have = [], missing = [];
+    m.ings.forEach(function (id) { (haveSet.has(id) ? have : missing).push(id); });
+    const pct = m.ings.length ? Math.round(have.length / m.ings.length * 100) : 0;
+    return { have: have, missing: missing, total: m.ings.length, pct: pct };
+  }
+
+  function renderChips(haveSet) {
+    const wrap = $("#ingChips");
+    wrap.innerHTML = INGREDIENTS.map(function (it) {
+      const on = haveSet.has(it.id);
+      return '<button class="ing-chip" type="button" data-ing="' + it.id + '" aria-pressed="' + on + '"><span class="tick" aria-hidden="true">✓</span>' + esc(it.name) + "</button>";
+    }).join("");
+    const clearBtn = $("#clearIngBtn");
+    clearBtn.disabled = haveSet.size === 0;
+  }
+
+  function menuCardHTML(m, s, hasSelection, todayDinnerId) {
+    const full = s.total > 0 && s.have.length === s.total;
+    const isTodayDinner = todayDinnerId === m.id;
+    const badgeCls = !hasSelection ? "" : (full ? " full" : (s.have.length ? " has" : ""));
+    const badgeTxt = hasSelection ? (s.have.length + "/" + s.total + " · " + s.pct + "%") : (s.have.length + "/" + s.total);
+    const ingChips = m.ings.map(function (id) {
+      if (s.have.indexOf(id) !== -1) {
+        return '<span class="ing have">✓ ' + esc(ING_NAME[id]) + "</span>";
+      }
+      const added = shopIngAdded(id);
+      return '<button class="ing miss' + (added ? " added" : "") + '" type="button" data-act="addmiss" data-ing="' + id + '" aria-pressed="' + added + '" aria-label="' + esc(ING_NAME[id]) + " 장보기 " + (added ? "담김" : "추가") + '">' + (added ? "✓ " : "+ ") + esc(ING_NAME[id]) + (added ? " · 담김" : "") + "</button>";
+    }).join("");
+    const open = expanded.has(m.id);
+    return '<article class="menu-card' + (hasSelection && full ? " is-full" : "") + '" data-id="' + m.id + '">' +
+      '<div class="menu-head">' +
+        '<h3 class="menu-name">' + esc(m.name) + "</h3>" +
+        '<span class="match-badge' + badgeCls + '">' + badgeTxt + "</span>" +
+      "</div>" +
+      '<div class="menu-meta">' +
+        '<span class="meta-pill">⏱ ' + m.time + "분</span>" +
+        '<span class="meta-pill">' + (VESSEL_ICON[m.vessel] || "🍳") + " " + esc(m.vessel) + "</span>" +
+        '<span class="match-bar" aria-hidden="true"><i style="width:' + (hasSelection ? s.pct : 0) + '%"></i></span>' +
+      "</div>" +
+      '<div class="ings-line">' + ingChips + (hasSelection && full ? '<span class="ing-note">🎉 재료가 다 있어요</span>' : "") + "</div>" +
+      '<div class="tips">' +
+        '<p class="tip baby"><span class="tip-label">👶 1세 로아</span><span>' + esc(m.baby) + "</span></p>" +
+        '<p class="tip kid"><span class="tip-label">🧒 7세 로희</span><span>' + esc(m.kid) + "</span></p>" +
+      "</div>" +
+      '<div class="steps"' + (open ? "" : " hidden") + "><ol>" + m.steps.map(function (st) { return "<li>" + esc(st) + "</li>"; }).join("") + "</ol></div>" +
+      '<div class="card-actions">' +
+        '<button class="btn recipe" type="button" data-act="recipe" aria-expanded="' + open + '">' + (open ? "레시피 접기 ▴" : "레시피 보기 ▾") + "</button>" +
+        '<button class="btn plan" type="button" data-act="plan" aria-pressed="' + isTodayDinner + '">' + (isTodayDinner ? "✓ 오늘 저녁에 담김" : "🍽 오늘 식단에 담기") + "</button>" +
+      "</div>" +
+    "</article>";
+  }
+
+  function renderRec() {
+    const haveSet = checkedSet();
+    renderChips(haveSet);
+
+    const rows = MENUS.map(function (m, idx) { return { m: m, idx: idx, s: scoreOf(m, haveSet) }; });
+    if (haveSet.size > 0) {
+      rows.sort(function (a, b) {
+        return (b.s.pct - a.s.pct) || (b.s.have.length - a.s.have.length) || (a.m.time - b.m.time) || (a.idx - b.idx);
+      });
+    }
+
+    const meta = $("#recMeta");
+    if (haveSet.size === 0) {
+      meta.innerHTML = "냉장고 재료를 체크하면 <strong>일치도 순</strong>으로 메뉴가 바뀌어요. · 전체 " + MENUS.length + "개 메뉴";
+    } else {
+      const fullCount = rows.filter(function (r) { return r.s.pct === 100; }).length;
+      meta.innerHTML = "<strong>재료 " + haveSet.size + "개 선택</strong> · 일치도 순 정렬" +
+        (fullCount ? " · <strong>바로 만들 수 있는 메뉴 " + fullCount + "개</strong>" : " · 부족한 재료를 탭하면 장보기에 담겨요");
+    }
+
+    const todayDinnerId = get(K.plan(todayIndex(), "dinner"));
+    const list = $("#menuList");
+    list.innerHTML = rows.map(function (r) { return menuCardHTML(r.m, r.s, haveSet.size > 0, todayDinnerId); }).join("");
+  }
+
+  function addToTodayDinner(id) {
+    const m = MENU_BY_ID[id];
+    if (!m) return;
+    const key = K.plan(todayIndex(), "dinner");
+    const prev = get(key);
+    if (prev === id) {
+      toast("📅 이미 오늘 저녁으로 담겨 있어요");
+      return;
+    }
+    set(key, id);
+    if (tab === "rec") renderRec();
+    if (tab === "plan") renderPlan();
+    toast(prev ? ("📅 오늘 저녁을 바꿨어요 · " + m.name) : ("📅 오늘 저녁에 담았어요 · " + m.name));
+  }
+
+  /* ───────── 주간 식단표 ───────── */
+  function slotHTML(day, meal) {
+    const val = get(K.plan(day, meal));
+    const m = val ? MENU_BY_ID[val] : null;
+    return '<button class="slot' + (m ? " filled" : "") + '" type="button" data-day="' + day + '" data-meal="' + meal + '" aria-label="' + DAY_FULL[day] + " " + MEAL_LABEL[meal] + " " + (m ? esc(m.name) : "메뉴 고르기") + '">' +
+      '<span class="slot-label">' + MEAL_LABEL[meal] + "</span>" +
+      '<span class="slot-name">' + (m ? esc(m.name) : "＋ 메뉴 고르기") + "</span>" +
+      (m ? '<span class="slot-time">⏱ ' + m.time + "분 · " + esc(m.vessel) + "</span>" : "") +
+      "</button>";
+  }
+
+  function renderPlan() {
+    const today = todayIndex();
+    const mon = mondayDate();
+    const sun = dateForDay(6);
+    $("#weekTitle").innerHTML = (mon.getMonth() + 1) + "월 " + mon.getDate() + "일 ~ " + (sun.getMonth() + 1) + "월 " + sun.getDate() + "일 <small>오늘은 " + DAY_FULL[today] + "</small>";
+
+    let html = "";
+    for (let d = 0; d < 7; d++) {
+      const isToday = d === today;
+      html += '<section class="day-card' + (isToday ? " today" : "") + '" aria-label="' + DAY_FULL[d] + '">' +
+        '<div class="day-head">' +
+          '<h3 class="day-name">' + DAY_FULL[d] + ' <span class="day-date">' + fmtMD(dateForDay(d)) + "</span></h3>" +
+          (isToday ? '<span class="today-pill">오늘</span>' : "") +
+        "</div>" +
+        '<div class="slots">' + MEALS.map(function (meal) { return slotHTML(d, meal); }).join("") + "</div>" +
+      "</section>";
+    }
+    $("#weekGrid").innerHTML = html;
+    $("#clearPlanConfirm").classList.remove("show");
+    $("#clearPlanBtn").hidden = false;
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function autoFillWeek() {
+    const haveSet = checkedSet();
+    const rows = MENUS.map(function (m, idx) { return { m: m, idx: idx, s: scoreOf(m, haveSet) }; });
+    if (haveSet.size > 0) {
+      rows.sort(function (a, b) {
+        return (b.s.pct - a.s.pct) || (b.s.have.length - a.s.have.length) || (a.idx - b.idx);
+      });
+    } else {
+      shuffle(rows);
+    }
+    const picks = shuffle(rows.slice(0, 14).map(function (r) { return r.m.id; }));
+    let i = 0;
+    for (let d = 0; d < 7; d++) {
+      for (let k = 0; k < MEALS.length; k++) {
+        set(K.plan(d, MEALS[k]), picks[i++]);
+      }
+    }
+    renderPlan();
+    toast(haveSet.size > 0 ? "🎲 재료에 맞는 메뉴로 한 주를 채웠어요" : "🎲 한 주 식단을 채웠어요");
+  }
+
+  function planHasAny() {
+    for (let d = 0; d < 7; d++) {
+      for (let k = 0; k < MEALS.length; k++) {
+        if (get(K.plan(d, MEALS[k])) !== null) return true;
+      }
+    }
+    return false;
+  }
+
+  function clearPlan() {
+    for (let d = 0; d < 7; d++) {
+      for (let k = 0; k < MEALS.length; k++) del(K.plan(d, MEALS[k]));
+    }
+    renderPlan();
+    toast("주간 식단표를 비웠어요");
+  }
+
+  /* 메뉴 고르기 시트 */
+  function renderPicker() {
+    if (!picker) return;
+    const day = picker.day, meal = picker.meal;
+    const curId = get(K.plan(day, meal));
+    const haveSet = checkedSet();
+    const rows = MENUS.map(function (m, idx) { return { m: m, idx: idx, s: scoreOf(m, haveSet) }; });
+    if (haveSet.size > 0) {
+      rows.sort(function (a, b) {
+        return (b.s.pct - a.s.pct) || (b.s.have.length - a.s.have.length) || (a.idx - b.idx);
+      });
+    }
+    $("#sheetList").innerHTML = rows.map(function (r) {
+      const m = r.m;
+      const isCur = m.id === curId;
+      const meta = haveSet.size > 0 ? (m.time + "분 · " + r.s.pct + "%") : (m.time + "분 · " + m.vessel);
+      return '<button class="sheet-item' + (isCur ? " current" : "") + '" type="button" data-pick="' + m.id + '" aria-pressed="' + isCur + '">' +
+        '<span class="si-name">' + esc(m.name) + "</span>" +
+        '<span class="si-meta">' + meta + "</span>" +
+      "</button>";
+    }).join("");
+    $("#sheetClear").hidden = !curId;
+  }
+
+  function openPicker(day, meal) {
+    picker = { day: day, meal: meal };
+    $("#sheetTitle").textContent = DAY_FULL[day] + " " + MEAL_LABEL[meal] + " 메뉴 고르기";
+    renderPicker();
+    $("#sheetBackdrop").hidden = false;
+    document.body.classList.add("sheet-open");
+    const focusTarget = $("#sheetList .sheet-item.current") || $("#sheetList .sheet-item") || $("#sheetClose");
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
+  }
+
+  function closePicker() {
+    picker = null;
+    $("#sheetBackdrop").hidden = true;
+    document.body.classList.remove("sheet-open");
+  }
+
+  /* ───────── 장보기 목록 ───────── */
+  function shopItemHTML(it) {
+    const tag = it.kind === "ing" ? "재료" : "직접";
+    return '<li class="shop-item">' +
+      '<button class="shop-check" type="button" data-act="toggle" data-key="' + esc(it.key) + '" data-kind="' + it.kind + '" aria-pressed="' + it.done + '">' +
+        '<span class="box" aria-hidden="true">✓</span>' +
+        '<span class="name">' + esc(it.name) + "</span>" +
+        '<span class="tag">' + tag + "</span>" +
+      "</button>" +
+      '<button class="shop-del" type="button" data-act="del" data-key="' + esc(it.key) + '" data-kind="' + it.kind + '" aria-label="' + esc(it.name) + ' 삭제">✕</button>' +
+    "</li>";
+  }
+
+  function renderShop() {
+    const items = collectShop();
+    const remain = items.filter(function (i) { return !i.done; }).sort(function (a, b) { return (a.order - b.order) || (a.seq - b.seq); });
+    const done = items.filter(function (i) { return i.done; }).sort(function (a, b) { return (a.order - b.order) || (a.seq - b.seq); });
+
+    $("#shopSummary").innerHTML = "<strong>" + remain.length + "개</strong> 남음" + (done.length ? " · <span>" + done.length + "개 완료</span>" : "");
+
+    const remainEl = $("#shopRemain");
+    if (remain.length === 0) {
+      remainEl.innerHTML = '<p class="shop-empty">' + (items.length === 0
+        ? "아직 담은 게 없어요.<br>냉털 추천에서 <b>부족한 재료</b>를 탭하거나, 위에 직접 적어 보세요."
+        : "다 샀어요! 🎉<br>산 것은 아래 ‘산 것 지우기’로 정리할 수 있어요.") + "</p>";
+    } else {
+      remainEl.innerHTML = '<ul class="shop-list">' + remain.map(shopItemHTML).join("") + "</ul>";
+    }
+
+    const doneWrap = $("#shopDoneWrap");
+    if (done.length > 0) {
+      doneWrap.hidden = false;
+      $("#shopDone").innerHTML = done.map(shopItemHTML).join("");
+    } else {
+      doneWrap.hidden = true;
+      $("#shopDone").innerHTML = "";
+    }
+    $("#clearDoneBtn").hidden = done.length === 0;
+  }
+
+  function toggleShopItem(key, kind) {
+    if (kind === "ing") {
+      const cur = get(key);
+      if (cur === null) return;
+      set(key, cur === "done" ? "todo" : "done");
+    } else {
+      let obj = null;
+      try { obj = JSON.parse(get(key)); } catch (e) {}
+      if (!obj) return;
+      obj.d = !obj.d;
+      set(key, JSON.stringify(obj));
+    }
+    renderShop();
+    updateShopBadge();
+  }
+
+  function deleteShopItem(key, kind) {
+    del(key);
+    renderShop();
+    updateShopBadge();
+    toast("🗑 장보기에서 뺐어요");
+    if (tab === "rec") renderRec();
+  }
+
+  function clearDoneItems() {
+    let n = 0;
+    lsKeys(P_SHOP_ING).forEach(function (k) { if (get(k) === "done") { del(k); n++; } });
+    lsKeys(P_SHOP_CUSTOM).forEach(function (k) {
+      try {
+        const o = JSON.parse(get(k));
+        if (o && o.d) { del(k); n++; }
+      } catch (e) {}
+    });
+    renderShop();
+    updateShopBadge();
+    toast("🧹 산 것 " + n + "개를 지웠어요");
+  }
+
+  /* ───────── 화면 전환 · 폭 · 전체화면 ───────── */
+  function switchTab(next) {
+    if (["rec", "plan", "shop"].indexOf(next) === -1) next = "rec";
+    tab = next;
+    ssSet("fm_tab", tab);
+    $$(".tab-btn").forEach(function (b) {
+      b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+    });
+    ["rec", "plan", "shop"].forEach(function (t) {
+      $("#panel-" + t).hidden = t !== tab;
+    });
+    if (tab === "rec") renderRec();
+    else if (tab === "plan") renderPlan();
+    else { renderShop(); updateShopBadge(); }
+  }
+
+  function applyWidth(mode) {
+    widthMode = mode === "basic" ? "basic" : "wide";
+    document.body.classList.toggle("basic", widthMode === "basic");
+    $("#wideBtn").setAttribute("aria-pressed", String(widthMode === "wide"));
+    $("#basicBtn").setAttribute("aria-pressed", String(widthMode === "basic"));
+    ssSet("fm_width", widthMode);
+  }
+
+  function syncFs() {
+    const on = !!document.fullscreenElement;
+    $("#fsBtn").setAttribute("aria-pressed", String(on));
+    $("#fsBtn").setAttribute("aria-label", on ? "전체화면 나가기" : "전체화면");
+    $("#fsLabel").textContent = on ? "나가기" : "전체화면";
+    $("#fsIcon").setAttribute("href", on ? "#i-shrink" : "#i-expand");
+  }
+
+  /* ───────── 이벤트 연결 ───────── */
+  $("#ingChips").addEventListener("click", function (e) {
+    const btn = e.target.closest(".ing-chip");
+    if (!btn) return;
+    const id = btn.dataset.ing;
+    if (!ING_NAME[id]) return;
+    if (get(K.ing(id)) === "1") del(K.ing(id));
+    else set(K.ing(id), "1");
+    renderRec();
+  });
+
+  $("#clearIngBtn").addEventListener("click", function () {
+    INGREDIENTS.forEach(function (it) { if (get(K.ing(it.id)) === "1") del(K.ing(it.id)); });
+    renderRec();
+    toast("🧊 냉장고 재료를 모두 해제했어요");
+  });
+
+  $("#menuList").addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    const card = btn.closest(".menu-card");
+    const id = card ? card.dataset.id : null;
+    const act = btn.dataset.act;
+    if (act === "recipe" && id) {
+      if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+      renderRec();
+      const again = document.querySelector('.menu-card[data-id="' + id + '"] [data-act="recipe"]');
+      if (again) again.focus({ preventScroll: true });
+    } else if (act === "addmiss") {
+      addShopIng(btn.dataset.ing);
+    } else if (act === "plan" && id) {
+      addToTodayDinner(id);
+    }
+  });
+
+  $("#weekGrid").addEventListener("click", function (e) {
+    const slot = e.target.closest(".slot");
+    if (!slot) return;
+    openPicker(Number(slot.dataset.day), slot.dataset.meal);
+  });
+
+  $("#sheetList").addEventListener("click", function (e) {
+    const item = e.target.closest("[data-pick]");
+    if (!item || !picker) return;
+    const id = item.dataset.pick;
+    const m = MENU_BY_ID[id];
+    if (!m) return;
+    const day = picker.day, meal = picker.meal;
+    set(K.plan(day, meal), id);
+    closePicker();
+    renderPlan();
+    const slot = document.querySelector('.slot[data-day="' + day + '"][data-meal="' + meal + '"]');
+    if (slot) slot.focus({ preventScroll: true });
+    toast("📅 " + DAY_FULL[day] + " " + MEAL_LABEL[meal] + " · " + m.name);
+  });
+
+  $("#sheetClear").addEventListener("click", function () {
+    if (!picker) return;
+    const day = picker.day, meal = picker.meal;
+    del(K.plan(day, meal));
+    closePicker();
+    renderPlan();
+    toast("📅 " + DAY_FULL[day] + " " + MEAL_LABEL[meal] + " 칸을 비웠어요");
+  });
+
+  $("#sheetClose").addEventListener("click", closePicker);
+  $("#sheetBackdrop").addEventListener("click", function (e) {
+    if (e.target === $("#sheetBackdrop")) closePicker();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && picker) closePicker();
+  });
+
+  $("#autoFillBtn").addEventListener("click", autoFillWeek);
+  $("#clearPlanBtn").addEventListener("click", function () {
+    if (!planHasAny()) {
+      toast("이미 비어 있어요");
+      return;
+    }
+    $("#clearPlanBtn").hidden = true;
+    $("#clearPlanConfirm").classList.add("show");
+    $("#clearPlanNo").focus({ preventScroll: true });
+  });
+  $("#clearPlanNo").addEventListener("click", function () {
+    $("#clearPlanConfirm").classList.remove("show");
+    $("#clearPlanBtn").hidden = false;
+    $("#clearPlanBtn").focus({ preventScroll: true });
+  });
+  $("#clearPlanYes").addEventListener("click", function () {
+    clearPlan();
+  });
+
+  $("#shopForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const inp = $("#shopInput");
+    const name = inp.value.trim().replace(/\s+/g, " ").slice(0, 40);
+    if (!name) {
+      toast("살 품목을 적어 주세요");
+      inp.focus();
+      return;
+    }
+    const items = collectShop();
+    if (items.some(function (it) { return it.name === name; })) {
+      toast("이미 장보기 목록에 있어요");
+      return;
+    }
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    set(K.shopCustom(id), JSON.stringify({ n: name, d: false }));
+    inp.value = "";
+    renderShop();
+    updateShopBadge();
+    toast("🛒 " + name + " 추가했어요");
+    inp.focus();
+  });
+
+  $("#shopLists").addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    const key = btn.dataset.key;
+    const kind = btn.dataset.kind;
+    if (!key) return;
+    if (btn.dataset.act === "toggle") toggleShopItem(key, kind);
+    else if (btn.dataset.act === "del") deleteShopItem(key, kind);
+  });
+
+  $("#clearDoneBtn").addEventListener("click", clearDoneItems);
+
+  $$(".tab-btn").forEach(function (b) {
+    b.addEventListener("click", function () { switchTab(b.dataset.tab); });
+  });
+
+  $("#wideBtn").addEventListener("click", function () { applyWidth("wide"); });
+  $("#basicBtn").addEventListener("click", function () { applyWidth("basic"); });
+
+  $("#fsBtn").addEventListener("click", async function () {
+    try {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          toast("이 화면에서는 전체화면을 쓸 수 없어요");
+        }
+      } else if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch (err) {
+      toast("이 화면에서는 전체화면을 쓸 수 없어요");
+    }
+  });
+  document.addEventListener("fullscreenchange", syncFs);
+
+  /* ───────── 시작 ───────── */
+  applyWidth(widthMode);
+  syncFs();
+  updateShopBadge();
+  switchTab(tab);
+})();
+</script>
+</body>
+</html>
